@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PI UNIVESP · Grupo DRP14 · Sistema Tabagismo UBS Ipiranga</title>
+  <!-- Fonte -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js (gráficos) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============================================================ -->
+  <!-- BLOCO 1 - TELA DE LOGIN                                       -->
+  <!-- ============================================================ -->
+  <div id="tela-login" class="tela-login">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">🚭</div>
+        <h1>Sistema Tabagismo</h1>
+        <p>UBS Ipiranga · Grupo de Tabagismo</p>
+        <span class="badge-pi">PI UNIVESP · DRP14 · Turma 003</span>
+      </div>
+      <form id="form-login" autocomplete="off">
+        <label for="login-email">Usuário (e-mail)</label>
+        <input type="text" id="login-email" placeholder="ex.: farmaceutica@ubs.gov.br" required>
+        <label for="login-senha">Senha</label>
+        <input type="password" id="login-senha" placeholder="••••••" required>
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+        <p class="login-help">Usuários de demonstração:<br>
+          <code>admin@ubs.gov.br / admin123</code><br>
+          <code>farmaceutica@ubs.gov.br / ubs123</code>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- BLOCO 2 - APLICAÇÃO PRINCIPAL (APÓS LOGIN)                    -->
+  <!-- ============================================================ -->
+  <div id="app" class="app oculto">
+
+    <!-- 2.1 Barra lateral -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="sidebar-logo">🚭</span>
+        <div>
+          <strong>Tabagismo</strong>
+          <small>UBS Ipiranga</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item ativo" data-tela="dashboard">
+          <span>📊</span> Dashboard
+        </button>
+        <button class="nav-item" data-tela="pacientes">
+          <span>👥</span> Pacientes
+        </button>
+        <button class="nav-item" data-tela="atendimentos">
+          <span>📝</span> Atendimentos
+        </button>
+        <button class="nav-item" data-tela="usuarios">
+          <span>🧑‍⚕️</span> Usuários
+        </button>
+        <button class="nav-item" data-tela="relatorios">
+          <span>📄</span> Relatórios
+        </button>
+      </nav>
+      <div class="sidebar-user">
+        <div class="avatar" id="avatar-usuario">?</div>
+        <div class="sidebar-user-info">
+          <strong id="nome-usuario">—</strong>
+          <small id="perfil-usuario">—</small>
+        </div>
+        <button id="btn-sair" class="btn-sair" title="Sair">⎋</button>
+      </div>
+    </aside>
+
+    <!-- 2.2 Conteúdo principal -->
+    <main class="main">
+
+      <!-- 2.3 Topbar -->
+      <header class="topbar">
+        <button id="btn-menu" class="btn-icon">☰</button>
+        <h2 id="titulo-tela">Dashboard</h2>
+        <span id="data-hoje" class="data-hoje"></span>
+      </header>
+
+      <!-- 2.4 Seção: Dashboard -->
+      <section id="tela-dashboard" class="tela">
+        <div class="grid-cards">
+          <div class="card card-kpi">
+            <div class="kpi-icon">👥</div>
+            <div>
+              <span class="kpi-value" id="kpi-pacientes">0</span>
+              <span class="kpi-label">Pacientes ativos</span>
+            </div>
+          </div>
+          <div class="card card-kpi">
+            <div class="kpi-icon">📝</div>
+            <div>
+              <span class="kpi-value" id="kpi-atendimentos">0</span>
+              <span class="kpi-label">Atendimentos</span>
+            </div>
+          </div>
+          <div class="card card-kpi">
+            <div class="kpi-icon">✅</div>
+            <div>
+              <span class="kpi-value" id="kpi-abstinencia">0%</span>
+              <span class="kpi-label">Taxa de abstinência</span>
+            </div>
+          </div>
+          <div class="card card-kpi">
+            <div class="kpi-icon">📅</div>
+            <div>
+              <span class="kpi-value" id="kpi-reunioes">0</span>
+              <span class="kpi-label">Reuniões do grupo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>📈 Evolução de cigarros/dia (média do grupo)</h3>
+            <div class="grafico-container"><canvas id="grafico-evolucao"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>📊 Fase do tratamento (distribuição)</h3>
+            <div class="grafico-container"><canvas id="grafico-fases"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🕒 Últimos atendimentos</h3>
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Data</th>
+                <th>Cigarros/dia</th>
+                <th>Fase</th>
+                <th>Observações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-ultimos-atendimentos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2.5 Seção: Pacientes -->
+      <section id="tela-pacientes" class="tela oculto">
+        <div class="toolbar">
+          <input type="search" id="busca-paciente" class="input-busca" placeholder="🔍 Buscar por nome, RG ou CPF...">
+          <button class="btn btn-primary" id="btn-novo-paciente">+ Novo paciente</button>
+        </div>
+
+        <div id="painel-form-paciente" class="card oculto">
+          <h3 id="titulo-form-paciente">Novo paciente</h3>
+          <form id="form-paciente" class="form-grid">
+            <input type="hidden" id="paciente-id">
+            <div>
+              <label>Nome completo *</label>
+              <input type="text" id="pac-nome" required>
+            </div>
+            <div>
+              <label>Data de nascimento *</label>
+              <input type="date" id="pac-nascimento" required>
+            </div>
+            <div>
+              <label>Sexo</label>
+              <select id="pac-sexo">
+                <option value="Feminino">Feminino</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+            <div>
+              <label>Telefone</label>
+              <input type="tel" id="pac-telefone" placeholder="(11) 99999-9999">
+            </div>
+            <div>
+              <label>CPF</label>
+              <input type="text" id="pac-cpf" placeholder="000.000.000-00">
+            </div>
+            <div>
+              <label>RG</label>
+              <input type="text" id="pac-rg" placeholder="00.000.000-0">
+            </div>
+            <div>
+              <label>Endereço</label>
+              <input type="text" id="pac-endereco" placeholder="Rua, número, bairro">
+            </div>
+            <div>
+              <label>Data de ingresso no grupo</label>
+              <input type="date" id="pac-ingresso">
+            </div>
+            <div class="form-grid-full">
+              <label>Observações</label>
+              <textarea id="pac-obs" rows="2"></textarea>
+            </div>
+            <div class="form-acoes form-grid-full">
+              <button type="submit" class="btn btn-primary">💾 Salvar paciente</button>
+              <button type="button" class="btn btn-secundario" id="btn-cancelar-paciente">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Nascimento</th>
+                <th>Ingresso</th>
+                <th>Fase</th>
+                <th>Último cig/dia</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-pacientes"></tbody>
+          </table>
+          <p id="vazio-pacientes" class="vazio oculto">Nenhum paciente encontrado.</p>
+        </div>
+      </section>
+
+      <!-- 2.6 Seção: Atendimentos -->
+      <section id="tela-atendimentos" class="tela oculto">
+        <div class="toolbar">
+          <select id="filtro-fase" class="input-busca">
+            <option value="">Todas as fases</option>
+            <option value="1 - Preparação">1 - Preparação</option>
+            <option value="2 - Ação">2 - Ação</option>
+            <option value="3 - Manutenção">3 - Manutenção</option>
+            <option value="Concluído">Concluído</option>
+          </select>
+          <button class="btn btn-primary" id="btn-novo-atendimento">+ Registrar atendimento</button>
+        </div>
+
+        <div id="painel-form-atendimento" class="card oculto">
+          <h3>Novo atendimento</h3>
+          <form id="form-atendimento" class="form-grid">
+            <div class="form-grid-full">
+              <label>Paciente *</label>
+              <select id="atend-paciente" required>
+                <option value="">— selecione —</option>
+              </select>
+            </div>
+            <div>
+              <label>Data do atendimento *</label>
+              <input type="date" id="atend-data" required>
+            </div>
+            <div>
+              <label>Cigarros/dia *</label>
+              <input type="number" id="atend-cigarros" min="0" max="200" placeholder="0" required>
+            </div>
+            <div>
+              <label>Fase do tratamento</label>
+              <select id="atend-fase">
+                <option value="1 - Preparação">1 - Preparação</option>
+                <option value="2 - Ação">2 - Ação</option>
+                <option value="3 - Manutenção">3 - Manutenção</option>
+                <option value="Concluído">Concluído</option>
+              </select>
+            </div>
+            <div>
+              <label>Nível de dependência (Fagerström)</label>
+              <select id="atend-fagerstrom">
+                <option value="Baixa">Baixa (0–4)</option>
+                <option value="Moderada">Moderada (5–6)</option>
+                <option value="Alta">Alta (7–8)</option>
+                <option value="Muito alta">Muito alta (9–10)</option>
+              </select>
+            </div>
+            <div>
+              <label>Peso (kg)</label>
+              <input type="number" id="atend-peso" min="0" max="400" step="0.1" placeholder="—">
+            </div>
+            <div class="form-grid-full">
+              <label>Observações / evolução</label>
+              <textarea id="atend-obs" rows="2"></textarea>
+            </div>
+            <div class="form-acoes form-grid-full">
+              <button type="submit" class="btn btn-primary">💾 Salvar atendimento</button>
+              <button type="button" class="btn btn-secundario" id="btn-cancelar-atendimento">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Data</th>
+                <th>Cigarros/dia</th>
+                <th>Fase</th>
+                <th>Fagerström</th>
+                <th>Peso</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-atendimentos"></tbody>
+          </table>
+          <p id="vazio-atendimentos" class="vazio oculto">Nenhum atendimento registrado.</p>
+        </div>
+      </section>
+
+      <!-- 2.7 Seção: Usuários -->
+      <section id="tela-usuarios" class="tela oculto">
+        <div class="toolbar">
+          <h3>🧑‍⚕️ Equipe / usuários do sistema</h3>
+          <button class="btn btn-primary" id="btn-novo-usuario">+ Novo usuário</button>
+        </div>
+
+        <div id="painel-form-usuario" class="card oculto">
+          <h3>Novo usuário</h3>
+          <form id="form-usuario" class="form-grid">
+            <input type="hidden" id="usuario-id">
+            <div>
+              <label>Nome completo *</label>
+              <input type="text" id="usu-nome" required>
+            </div>
+            <div>
+              <label>E-mail *</label>
+              <input type="email" id="usu-email" required>
+            </div>
+            <div>
+              <label>Perfil</label>
+              <select id="usu-perfil">
+                <option value="Farmacêutico(a)">Farmacêutico(a)</option>
+                <option value="Enfermeiro(a)">Enfermeiro(a)</option>
+                <option value="Médico(a)">Médico(a)</option>
+                <option value="Agente de Saúde">Agente de Saúde</option>
+                <option value="Administrador(a)">Administrador(a)</option>
+              </select>
+            </div>
+            <div>
+              <label>Senha *</label>
+              <input type="password" id="usu-senha" placeholder="••••••" required>
+            </div>
+            <div class="form-acoes form-grid-full">
+              <button type="submit" class="btn btn-primary">💾 Salvar usuário</button>
+              <button type="button" class="btn btn-secundario" id="btn-cancelar-usuario">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Perfil</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-usuarios"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2.8 Seção: Relatórios -->
+      <section id="tela-relatorios" class="tela oculto">
+        <div class="card">
+          <h3>📄 Gerar relatório de indicadores</h3>
+          <form id="form-relatorio" class="form-grid">
+            <div>
+              <label>Período inicial</label>
+              <input type="date" id="rel-inicio">
+            </div>
+            <div>
+              <label>Período final</label>
+              <input type="date" id="rel-fim">
+            </div>
+            <div class="form-acoes form-grid-full">
+              <button type="button" class="btn btn-primary" id="btn-gerar-relatorio">📊 Gerar relatório</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="resultado-relatorio" class="card oculto">
+          <h3>📈 Indicadores do período</h3>
+          <div class="grid-cards">
+            <div class="card card-kpi">
+              <div class="kpi-icon">👥</div>
+              <div>
+                <span class="kpi-value" id="rel-total-pacientes">0</span>
+                <span class="kpi-label">Pacientes no período</span>
+              </div>
+            </div>
+            <div class="card card-kpi">
+              <div class="kpi-icon">📝</div>
+              <div>
+                <span class="kpi-value" id="rel-total-atendimentos">0</span>
+                <span class="kpi-label">Atendimentos no período</span>
+              </div>
+            </div>
+            <div class="card card-kpi">
+              <div class="kpi-icon">🚭</div>
+              <div>
+                <span class="kpi-value" id="rel-abstinencia">0%</span>
+                <span class="kpi-label">Abstinência no período</span>
+              </div>
+            </div>
+            <div class="card card-kpi">
+              <div class="kpi-icon">📉</div>
+              <div>
+                <span class="kpi-value" id="rel-reducao">—</span>
+                <span class="kpi-label">Redução média de cig/dia</span>
+              </div>
+            </div>
+          </div>
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Primeiro cig/dia</th>
+                <th>Último cig/dia</th>
+                <th>Redução</th>
+                <th>Situação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-relatorio"></tbody>
+          </table>
+          <div class="form-acoes">
+            <button class="btn btn-secundario" id="btn-imprimir">🖨️ Imprimir / Salvar PDF</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- BLOCO 3 - MODAIS (DIÁLOGOS GLOBAIS)                           -->
+  <!-- ============================================================ -->
+
+  <!-- 3.1 Modal de confirmação -->
+  <div id="modal-confirmacao" class="modal oculto">
+    <div class="modal-content">
+      <h3 id="confirmacao-titulo">Confirmar</h3>
+      <p id="confirmacao-texto">Deseja continuar?</p>
+      <div class="form-acoes">
+        <button class="btn btn-perigo" id="btn-confirmar-sim">Sim</button>
+        <button class="btn btn-secundario" id="btn-confirmar-nao">Não</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3.2 Modal de notificação (toast) -->
+  <div id="toast" class="toast oculto"></div>
+
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
+<!-- ============================================================ -->
+<!-- Fim do documento principal                                    -->
+<!-- Índice                                                       -->
+<!-- 1 Tela de Login                                              -->
+<!-- 2 Aplicação principal                                        -->
+<!--   2.1 Barra lateral (menu)                                   -->
+<!--   2.2 Conteúdo principal                                     -->
+<!--   2.3 Topbar                                                 -->
+<!--   2.4 Dashboard                                              -->
+<!--   2.5 Pacientes                                              -->
+<!--   2.6 Atendimentos                                           -->
+<!--   2.7 Usuários                                               -->
+<!--   2.8 Relatórios                                             -->
+<!-- 3 Modais                                                     -->
+<!--   3.1 Modal de confirmação                                   -->
+<!--   3.2 Toast (notificações)                                   -->
+<!-- ============================================================ -->

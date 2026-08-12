@@ -1,0 +1,40 @@
+# ============================================================
+# 1 ARQUIVOS INTERNOS DA FERRAMENTA
+# ============================================================
+# Histórico de conversas do assistente (não deve ir ao repositório)
+.deepcraft-chats/
+
+# ============================================================
+# 2 PYTHON
+# ============================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ============================================================
+# 3 AMBIENTE / IDE
+# ============================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ============================================================
+# 4 SISTEMA OPERACIONAL
+# ============================================================
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Fim bloco 4 SISTEMA OPERACIONAL
+# Fim bloco 3 AMBIENTE / IDE
+# Fim bloco 2 PYTHON
+# Fim bloco 1 ARQUIVOS INTERNOS DA FERRAMENTA
+
+# Índice
+# 1 ARQUIVOS INTERNOS DA FERRAMENTA
+# 2 PYTHON
+# 3 AMBIENTE / IDE
+# 4 SISTEMA OPERACIONAL
